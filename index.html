@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pour Keila ✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.plyr.io/3.7.8/plyr.css" />
+    
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
+            font-family: 'Poppins', sans-serif;
+            color: white;
+        }
+
+        /* Personnalisation de Plyr */
+        :root {
+            --plyr-color-main: #f9a8d4;
+            --plyr-video-background: transparent;
+            --plyr-font-family: 'Poppins', sans-serif;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px white;
+            animation: twinkle infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 2px;
+        }
+
+        .font-manuscrite {
+            font-family: 'Great Vibes', cursive;
+            letter-spacing: 1px;
+        }
+
+        /* 1. On s'assure que le lecteur coupe les angles de la vidéo pour garder l'arrondi */
+        .plyr {
+            border-radius: 12px;
+            overflow: hidden !important; /* Force la coupure des angles droits */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            aspect-ratio: 16 / 9;
+            width: 100%;
+            height: auto;
+            background-color: black;
+        }
+
+        /* 2. On force l'image du film à remplir 100% du cadre (supprime les bandes noires) */
+        .plyr__video-wrapper video {
+            object-fit: cover !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 2s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="h-screen w-full flex items-center justify-center p-4">
+
+    <div id="stars-container" class="stars"></div>
+
+    <div class="glass-panel p-8 md:p-12 rounded-3xl w-full max-w-4xl text-center fade-in">
+        
+        <h1 class="text-3xl md:text-5xl font-semibold mb-2">Nos Étoiles Contraires</h1>
+        <p class="text-sm md:text-base text-pink-200/80 italic mb-4">"Maybe okay will be our always."</p>
+        
+        <p class="text-2xl md:text-3xl text-pink-100 font-manuscrite mb-8 tracking-wide">
+            Bon visionnage, ma petite Keila ❤️
+        </p>
+
+        <div class="relative w-full rounded-xl overflow-hidden shadow-2xl">
+            <video id="moviePlayer" class="js-plyr" playsinline controls data-poster="https://image.tmdb.org/t/p/original/tK1zyxBLVkOMcjZsfxAzu2xN6k.jpg">
+                <source src="film.mp4" type="video/mp4">
+            </video>
+        </div>
+
+        <div id="secret-message" class="hidden mt-8 text-pink-300/90 text-sm font-light tracking-wide transition-opacity duration-1000">
+            Si tu Pleures, je te Quitte 😂
+        </div>
+    </div>
+
+    <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
+
+    <script>
+        // Options du lecteur Plyr
+        const player = new Plyr('#moviePlayer', {
+            controls: [
+                'play-large', 'play', 'progress', 'current-time', 
+                'duration', 'mute', 'volume', 'settings', 'pip', 'fullscreen'
+            ],
+            keyboard: { focused: true, global: true },
+            seekTime: 10
+        });
+
+        // Étoiles
+        const starsContainer = document.getElementById('stars-container');
+        for (let i = 0; i < 150; i++) {
+            let star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.top = Math.random() * 100 + 'vh';
+            let size = Math.random() * 2 + 1;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            star.style.animationDelay = (Math.random() * 2) + 's';
+            starsContainer.appendChild(star);
+        }
+
+        // Message
+        const message = document.getElementById('secret-message');
+        player.on('play', event => {
+            message.classList.remove('hidden');
+            setTimeout(() => { message.style.opacity = '1'; }, 100);
+        });
+    </script>
+</body>
+</html>
