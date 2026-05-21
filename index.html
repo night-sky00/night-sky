@@ -65,18 +65,18 @@
             letter-spacing: 1px;
         }
 
-        /* 1. On s'assure que le lecteur coupe les angles de la vidéo pour garder l'arrondi */
+        /* Cadre du lecteur */
         .plyr {
             border-radius: 12px;
-            overflow: hidden !important; /* Force la coupure des angles droits */
+            overflow: hidden !important; 
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
             aspect-ratio: 16 / 9;
             width: 100%;
             height: auto;
             background-color: black;
+            -webkit-tap-highlight-color: transparent; /* Enlève le carré bleu sur mobile au clic */
         }
 
-        /* 2. On force l'image du film à remplir 100% du cadre (supprime les bandes noires) */
         .plyr__video-wrapper video {
             object-fit: cover !important;
         }
@@ -119,14 +119,40 @@
     <script src="https://cdn.plyr.io/3.7.8/plyr.polyfilled.js"></script>
 
     <script>
-        // Options du lecteur Plyr
+        // Options du lecteur Plyr (On ajoute la config pour désactiver le plein écran au double-clic)
         const player = new Plyr('#moviePlayer', {
             controls: [
                 'play-large', 'play', 'progress', 'current-time', 
                 'duration', 'mute', 'volume', 'settings', 'pip', 'fullscreen'
             ],
             keyboard: { focused: true, global: true },
-            seekTime: 10
+            seekTime: 10,
+            doubleClick: { togglesFullscreen: false } // Permet d'utiliser le double-tap pour avancer/reculer
+        });
+
+        // --- HACK DOUBLE TAP YOUTUBE-STYLE ---
+        const videoContainer = document.querySelector('.plyr');
+        let lastClickTime = 0;
+
+        videoContainer.addEventListener('click', (e) => {
+            const currentTime = new Date().getTime();
+            const timeDiff = currentTime - lastClickTime;
+
+            // Si deux clics en moins de 300 millisecondes = Double Tap
+            if (timeDiff < 300 && timeDiff > 0) {
+                const rect = videoContainer.getBoundingClientRect();
+                const clickX = e.clientX - rect.left; // Position horizontale du doigt/souris
+
+                if (clickX < rect.width / 2) {
+                    // Tap sur la moitié gauche de l'écran
+                    player.rewind(10);
+                } else {
+                    // Tap sur la moitié droite de l'écran
+                    player.forward(10);
+                }
+                e.preventDefault();
+            }
+            lastClickTime = currentTime;
         });
 
         // Étoiles
